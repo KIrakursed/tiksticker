@@ -1,0 +1,8 @@
+fastapi>=0.115
+uvicorn
+pillow
+requests
+imageio
+imageio-ffmpeg==0.5.1
+python-multipart
+cryptography

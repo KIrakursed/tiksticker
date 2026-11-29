@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>TikSticker — стикеры TikTok → WhatsApp</title>
+<link rel="manifest" href="/static/manifest.webmanifest">
+<meta name="theme-color" content="#0e0e13">
+<link rel="icon" href="/static/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TikSticker">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<header>
+  <div class="logo"><span class="logo-tik">Tik</span><span class="logo-stick">Sticker</span></div>
+  <div class="tagline">готовые стикеры TikTok → WhatsApp за пару минут</div>
+</header>
+
+<main>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tiktok">🧷 Стикеры TikTok</button>
+    <button class="tab-btn" data-tab="video">🎬 Видео в стикеры</button>
+  </div>
+
+  <!-- РЕЖИМ 1: готовые стикеры TikTok -->
+  <section class="card" id="srcTiktok">
+    <h2><span class="step-num">1</span> Возьми стикеры TikTok</h2>
+
+    <details class="mini-howto" open>
+      <summary>Как скопировать адрес стикера в TikTok (15 секунд)</summary>
+      <p class="mini-p"><b>На телефоне:</b> Chrome → web.tiktok.com → чат → панель стикеров 😊 →
+        <b>долгий тап</b> по стикеру → «Копировать адрес изображения» (или «Открыть в новой вкладке» и скопируй адрес).</p>
+      <p class="mini-p"><b>На компе:</b> web.tiktok.com → чат → стикеры → <b>правый клик</b> → «Копировать адрес картинки».</p>
+      <p class="mini-p">Вставь сюда — можно сразу пачкой, по одной ссылке в строке.</p>
+    </details>
+
+    <textarea id="urlList" rows="5" spellcheck="false"
+      placeholder="https://p16-sign-va.tiktokcdn.com/…&#10;https://p19-webcap-va.tiktokcdn.com/…&#10;(по одной ссылке в строке)"></textarea>
+
+    <div class="url-row" style="margin-top:12px">
+      <button id="grabStickersBtn" class="btn primary">📥 Добавить стикеры в пак</button>
+    </div>
+
+    <div class="divider"><span>или</span></div>
+
+    <label id="imgDrop" class="dropzone" for="imgInput">
+      <input id="imgInput" type="file" accept="image/*,.webp,.gif,.apng" multiple hidden>
+      <div class="dz-icon">🖼</div>
+      <div class="dz-text">
+        <b>Перетащи стикеры файлами</b> (GIF / WebP / PNG / APNG)<br>
+        <span class="muted">если скачал их из TikTok вручную — прозрачность сохранится</span>
+      </div>
+    </label>
+
+    <div id="srcTiktokStatus" class="status hidden"></div>
+  </section>
+
+  <!-- РЕЖИМ 2: видео в стикеры -->
+  <section class="card hidden" id="srcVideo">
+    <h2><span class="step-num">1</span> Возьми видео</h2>
+    <div class="url-row">
+      <input id="urlInput" type="text" spellcheck="false"
+             placeholder="Ссылка на видео TikTok — www.tiktok.com/@user/video/… или vm.tiktok.com/…">
+      <button id="fetchBtn" class="btn primary">Скачать</button>
+    </div>
+    <div class="divider"><span>или</span></div>
+    <label id="dropzone" class="dropzone" for="fileInput">
+      <input id="fileInput" type="file" accept="video/mp4,video/webm,video/quicktime,.m4v" hidden>
+      <div class="dz-icon">🎬</div>
+      <div class="dz-text">
+        <b>Перетащи видео сюда</b> или нажми, чтобы выбрать файл<br>
+        <span class="muted">MP4 / MOV / WebM — запасной способ, если ссылка не сработала</span>
+      </div>
+    </label>
+    <div id="step1status" class="status hidden"></div>
+  </section>
+
+  <!-- ШАГ 2 (видео): нарезка -->
+  <section class="card hidden" id="step2">
+    <h2><span class="step-num">2</span> Нарежь стикеры</h2>
+
+    <div id="videoWrap">
+      <video id="player" controls playsinline></video>
+    </div>
+
+    <div id="photosWrap" class="photos hidden">
+      <p class="muted">Это фото-пост — каждый кадр можно превратить в стикер:</p>
+    </div>
+
+    <div class="mode-row">
+      <button class="mode-btn active" data-mode="static">📸 Статичный кадр</button>
+      <button class="mode-btn" data-mode="anim">🎞 Анимация</button>
+      <span class="spacer"></span>
+      <button id="autoBtn" class="btn ghost">⚡ Авто-пак</button>
+    </div>
+
+    <div id="staticCtl" class="ctl-row">
+      <div class="time-readout">Кадр на <b id="curTime">0.00</b> с</div>
+      <button id="grabBtn" class="btn primary">Захватить кадр</button>
+    </div>
+
+    <div id="animCtl" class="ctl-row hidden">
+      <div class="time-readout">
+        Отрезок: <b id="animStartLabel">—</b> … <b id="animEndLabel">—</b> с
+        <span class="muted">(до 3 секунд)</span>
+      </div>
+      <div class="btn-row">
+        <button id="startBtn" class="btn">⬅ Начало тут</button>
+        <button id="endBtn" class="btn">Конец тут ➡</button>
+        <button id="animMakeBtn" class="btn primary">Сделать стикер</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- СЕТКА СТИКЕРОВ (общая) -->
+  <section class="card hidden" id="collectCard">
+    <h2><span class="step-num">2</span> Стикеры в паке</h2>
+    <div id="stickerGrid" class="sticker-grid"></div>
+    <div id="gridHint" class="hint hidden">⚠️ WhatsApp требует минимум 3 стикера в паке — добавь ещё</div>
+  </section>
+
+  <!-- ШАГ 3: пак -->
+  <section class="card hidden" id="step3">
+    <h2><span class="step-num">3</span> Собери пак и добавь в WhatsApp</h2>
+
+    <div class="form-row">
+      <label>Название пака <input id="packName" value="Из TikTok 🎵"></label>
+      <label>Автор <input id="packAuthor" value="TikSticker"></label>
+    </div>
+
+    <button id="packBtn" class="btn whatsapp">📦 Собрать пак</button>
+
+    <div id="packResult" class="pack-result hidden">
+      <a id="zipLink" class="btn whatsapp big" download>⬇ Скачать ZIP</a>
+      <span id="packInfo" class="muted"></span>
+    </div>
+
+    <details class="howto">
+      <summary>📲 Как добавить пак в WhatsApp (2 минуты)</summary>
+      <div class="howto-body">
+        <h3>Android</h3>
+        <ol>
+          <li>Распакуй zip на телефоне (любой файловый менеджер)</li>
+          <li>Установи из Google Play приложение <b>Sticker Maker</b> (или Wemoji, Stax)</li>
+          <li>Создай новый пак → <b>Add Photo</b> → выбери файлы стикеров из папки</li>
+          <li>Жми <b>Add to WhatsApp</b> → подтверди — пак появится в панели стикеров</li>
+        </ol>
+        <h3>iPhone</h3>
+        <ol>
+          <li>Установи <b>Sticker Maker Studio</b> из App Store</li>
+          <li>Создай пак и добавь стикеры (подойдут PNG из папки <i>png</i>)</li>
+          <li>Открой пак → Share → <b>Add to WhatsApp</b></li>
+        </ol>
+        <p class="muted">В архиве: стикеры .webp 512×512 с прозрачностью (готовы для WhatsApp), PNG-версии, manifest.json и инструкция.</p>
+        <p class="muted">Хочешь отправить один стикер прямо сейчас? Скачай его файлом и отправь в чат как GIF/картинку — а в панель стикеров он попадает через пак выше.</p>
+      </div>
+    </details>
+  </section>
+
+</main>
+
+<footer>
+  <p>Скачивай и конвертируй только тот контент, на который у тебя есть права. Для личного использования.</p>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

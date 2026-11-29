@@ -1,0 +1,223 @@
+/* TikSticker — тёмная тема, TikTok-акценты (циан/розовый) + WhatsApp-зелёный */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0e0e13;
+  --card: #17171f;
+  --card-border: #262633;
+  --text: #f1f1f5;
+  --muted: #8b8b9e;
+  --cyan: #25f4ee;
+  --pink: #fe2c55;
+  --green: #25d366;
+  --green-dark: #1da851;
+  --radius: 16px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.bg-glow {
+  position: fixed; inset: 0; z-index: -1;
+  background:
+    radial-gradient(600px 300px at 15% 0%, rgba(37, 244, 238, .12), transparent 60%),
+    radial-gradient(600px 300px at 85% 5%, rgba(254, 44, 85, .12), transparent 60%),
+    radial-gradient(700px 400px at 50% 100%, rgba(37, 211, 102, .07), transparent 65%);
+}
+
+header { text-align: center; padding: 40px 16px 8px; }
+
+.logo { font-size: 42px; font-weight: 800; letter-spacing: -1px; }
+.logo-tik { color: var(--cyan); }
+.logo-stick {
+  color: var(--pink);
+  text-shadow: 3px 3px 0 rgba(37, 244, 238, .45);
+}
+
+.tagline { color: var(--muted); margin-top: 6px; font-size: 15px; }
+
+main { max-width: 760px; margin: 28px auto 0; padding: 0 16px; display: grid; gap: 22px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 26px;
+}
+
+.card h2 { font-size: 19px; margin-bottom: 18px; display: flex; align-items: center; gap: 12px; }
+
+.step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan), var(--pink));
+  color: #000; font-size: 16px; font-weight: 800; flex: none;
+}
+
+/* ---------- вкладки ---------- */
+
+.tabs { display: flex; gap: 10px; margin-bottom: 4px; }
+.tab-btn {
+  flex: 1; padding: 13px 18px; border-radius: 14px; font-size: 15px; font-weight: 700;
+  background: var(--card); color: var(--muted);
+  border: 1px solid var(--card-border); cursor: pointer; transition: all .15s ease;
+}
+.tab-btn.active {
+  color: #000;
+  background: linear-gradient(135deg, var(--cyan), var(--pink));
+  border-color: transparent;
+}
+
+#urlList {
+  width: 100%; padding: 13px 16px; font-size: 14px; font-family: inherit;
+  background: #0f0f16; color: var(--text);
+  border: 1px solid var(--card-border); border-radius: 12px; outline: none;
+  resize: vertical; line-height: 1.6;
+}
+#urlList:focus { border-color: var(--cyan); }
+
+.mini-howto {
+  margin-bottom: 16px; padding: 14px 18px;
+  background: #101018; border: 1px solid var(--card-border); border-radius: 12px;
+  font-size: 14px;
+}
+.mini-howto summary { cursor: pointer; color: var(--cyan); font-weight: 600; }
+.mini-ol { padding-left: 22px; padding-top: 10px; display: grid; gap: 6px; line-height: 1.55; }
+.mini-p { line-height: 1.55; margin-top: 8px; }
+.mini-p:first-of-type { margin-top: 10px; }
+
+/* ---------- шаг 1 ---------- */
+
+.url-row { display: flex; gap: 10px; }
+.url-row input {
+  flex: 1; padding: 13px 16px; font-size: 15px;
+  background: #0f0f16; color: var(--text);
+  border: 1px solid var(--card-border); border-radius: 12px; outline: none;
+}
+.url-row input:focus { border-color: var(--cyan); }
+
+.divider { text-align: center; color: var(--muted); margin: 18px 0; font-size: 13px; }
+
+.dropzone {
+  display: flex; align-items: center; gap: 16px;
+  border: 2px dashed var(--card-border); border-radius: var(--radius);
+  padding: 20px 22px; cursor: pointer; transition: all .15s ease;
+}
+.dropzone:hover, .dropzone.dragover { border-color: var(--cyan); background: rgba(37, 244, 238, .05); }
+.dz-icon { font-size: 34px; }
+.dz-text { font-size: 15px; line-height: 1.5; }
+
+.status {
+  margin-top: 14px; padding: 12px 16px; border-radius: 12px;
+  background: #101018; border: 1px solid var(--card-border); font-size: 14px;
+}
+.status.error { border-color: rgba(254, 44, 85, .5); color: #ff8fa8; }
+.status.ok { border-color: rgba(37, 211, 102, .4); color: #7ee2a4; }
+
+/* ---------- шаг 2 ---------- */
+
+#player {
+  width: 100%; max-height: 46vh; border-radius: 12px;
+  background: #000; display: block;
+}
+
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.photo-card { position: relative; }
+.photo-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; }
+.photo-card button {
+  position: absolute; right: 8px; bottom: 8px;
+  border: none; border-radius: 10px; padding: 7px 10px; font-size: 13px; font-weight: 600;
+  background: var(--green); color: #fff; cursor: pointer;
+}
+.photo-card button:hover { background: var(--green-dark); }
+
+.mode-row { display: flex; align-items: center; gap: 10px; margin: 18px 0 14px; flex-wrap: wrap; }
+.mode-row .spacer { flex: 1; }
+
+.mode-btn {
+  padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600;
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--card-border); cursor: pointer; transition: all .15s ease;
+}
+.mode-btn.active { color: #000; background: linear-gradient(135deg, var(--cyan), var(--pink)); border-color: transparent; }
+
+.ctl-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+  background: #101018; border: 1px solid var(--card-border);
+  border-radius: 12px; padding: 14px 16px;
+}
+.time-readout { font-size: 15px; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- кнопки ---------- */
+
+.btn {
+  padding: 11px 20px; border-radius: 12px; font-size: 15px; font-weight: 700;
+  border: 1px solid var(--card-border); background: #1d1d28; color: var(--text);
+  cursor: pointer; transition: all .15s ease; text-decoration: none; display: inline-block;
+}
+.btn:hover { filter: brightness(1.15); }
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .5; cursor: wait; }
+
+.btn.primary { background: linear-gradient(135deg, var(--pink), #ff5f7e); border: none; color: #fff; }
+.btn.ghost { background: transparent; }
+.btn.whatsapp { background: var(--green); border: none; color: #fff; }
+.btn.whatsapp:hover { background: var(--green-dark); }
+.btn.big { font-size: 17px; padding: 14px 28px; }
+
+/* ---------- сетка стикеров ---------- */
+
+.sticker-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px; margin-top: 18px;
+}
+.sticker-item {
+  position: relative; border: 1px solid var(--card-border);
+  border-radius: 12px; background: #101018; padding: 8px; text-align: center;
+}
+.sticker-item img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }
+.sticker-item .kb { font-size: 12px; color: var(--muted); margin-top: 4px; display: block; }
+.sticker-item .del {
+  position: absolute; top: -8px; right: -8px;
+  width: 26px; height: 26px; border-radius: 50%; border: none;
+  background: var(--pink); color: #fff; font-size: 14px; cursor: pointer; line-height: 1;
+}
+
+.hint { margin-top: 12px; color: #ffb0c0; font-size: 14px; }
+
+/* ---------- шаг 3 ---------- */
+
+.form-row { display: flex; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+.form-row label { flex: 1; min-width: 220px; font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
+.form-row input {
+  padding: 12px 14px; font-size: 15px;
+  background: #0f0f16; color: var(--text);
+  border: 1px solid var(--card-border); border-radius: 12px; outline: none;
+}
+.form-row input:focus { border-color: var(--green); }
+
+.pack-result { margin-top: 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+.howto { margin-top: 22px; border-top: 1px solid var(--card-border); padding-top: 16px; }
+.howto summary { cursor: pointer; font-weight: 700; font-size: 15px; color: var(--cyan); }
+.howto-body { padding: 14px 4px 0; font-size: 14.5px; line-height: 1.65; }
+.howto-body h3 { margin: 12px 0 6px; color: var(--green); font-size: 15px; }
+.howto-body ol { padding-left: 22px; display: grid; gap: 4px; }
+
+footer { text-align: center; color: var(--muted); font-size: 13px; padding: 30px 16px 40px; }
+
+.muted { color: var(--muted); font-size: 13px; }
+.hidden { display: none !important; }
+
+@media (max-width: 560px) {
+  .card { padding: 18px; }
+  .url-row { flex-direction: column; }
+  .logo { font-size: 34px; }
+}

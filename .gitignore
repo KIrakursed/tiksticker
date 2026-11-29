@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+work/
+certs/
+.zcode-site/
+tests/*.mp4
+gui-test-screenshots/
+*.log
